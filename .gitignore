@@ -1,0 +1,15 @@
+# Kredensial lokal
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Lingkungan dan cache Python
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
