@@ -28,11 +28,10 @@ Pesanan melalui chat ditulis dengan cara yang beragam. Nama varian sering dising
 
 ## Instalasi di macOS
 
-Jika memakai ZIP, ekstrak dan buka `01_SOURCE_CODE` di Terminal. Paket juga menyediakan repositori yang bisa diklon dari bundle. Petunjuknya ada di `04_REPOSITORY/Informasi_Repository.md`. Setelah URL GitHub tim diverifikasi, klon dengan mengganti nilai variabel berikut.
+Jika memakai ZIP, ekstrak dan buka `01_SOURCE_CODE` di Terminal. Anggota yang sudah mendapat akses dapat mengklon repositori GitHub privat. Paket juga menyediakan repositori yang bisa diklon dari bundle. Petunjuknya ada di `04_REPOSITORY/Informasi_Repository.md`.
 
 ```sh
-URL_REPO='SALIN_URL_REPOSITORI_TIM_DI_SINI'
-git clone "$URL_REPO" jeger-ai-order-extraction
+git clone https://github.com/yuliusteosal/jeger-ai-order-extraction.git
 cd jeger-ai-order-extraction
 ```
 

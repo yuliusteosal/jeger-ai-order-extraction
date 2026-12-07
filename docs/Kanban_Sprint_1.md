@@ -16,7 +16,7 @@ Sepuluh kartu mengikuti sepuluh kriteria pada bagian D lembar tugas. Materi dose
 
 | Kartu | Bukti atau syarat berikutnya |
 | --- | --- |
-| K01 | Bundle Git lokal disiapkan. URL tim dan bukti pull semua anggota perlu verifikasi. |
+| K01 | Repositori GitHub privat dibuat dan sumber diverifikasi. Akses tim dan bukti pull tiap anggota masih diperlukan. |
 | K02 | `.gitignore`, `.env.example`, dan riwayat Git lokal diperiksa. |
 | K03 | Instalasi dalam venv dan `pip check` berhasil pada Python 3.14.2. |
 | K04 | CLI menerima masukan. Impor modul dan kontrak fungsi diperiksa lewat unittest. |
