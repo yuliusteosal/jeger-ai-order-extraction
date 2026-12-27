@@ -1,0 +1,53 @@
+/* Identitas JEGER dan susunan kartu. Kontrol interaktif tetap milik Streamlit. */
+.stMainBlockContainer {max-width: 1190px; padding: 3.8rem 3.2rem 2rem;}
+[data-testid="stSidebar"] .logo {width: 168px; display: block; margin: 0 auto;}
+[data-testid="stSidebar"] li {margin: 0 0 .85rem .85rem; line-height: 1.55;}
+[data-testid="stSidebar"] li::marker {color: #e4b389; font-weight: bold;}
+[data-testid="stSidebar"] hr {margin: .55rem 0;}
+[data-testid="stSidebar"] button[kind="secondary"] {background: #43332a;}
+.stMain h1 {font: bold clamp(2.1rem, 4vw, 3.2rem)/1.08 Georgia, serif; letter-spacing: -.038em; padding: 0 0 .6rem;}
+h3 {letter-spacing: -.035em; font-size: 1.3rem !important; padding: 0 0 .65rem !important;}
+.katalog {display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin: 9px 0 13px;}
+.produk {border-radius: 14px; position:relative; overflow:hidden; color:white; height:clamp(116px, 11vw, 152px); display:flex; align-items:center;}
+.produk img {position:absolute; right:-7%; height:100%; width:56%; object-fit:cover;}
+.produk div {position:relative; z-index:1; padding-left:9%;}
+.produk small {text-transform:uppercase; font-size:.65rem; letter-spacing:.13em; font-weight:600;}
+.produk strong {display:block; font:normal clamp(1.35rem,2vw,1.95rem)/1.25 Georgia,serif;}
+.kojer {background:#a44f30;}
+.pandan {background:#6d8a50;}
+.vanilla {background:#b38e58; color:#291b0f;}
+.mocha {background:#8b5e4f;}
+.st-key-masukan,.st-key-ringkasan {background:white; padding:1.5rem; min-height:320px; border-radius:17px;}
+.stMain textarea {line-height:1.6; padding:1rem;}
+.stMain button {min-height:2.8rem;}
+.awal {display:grid; justify-items:center; align-content:center; height:215px; text-align:center;}
+.awal span {font:2rem Georgia; color:#9d4325; background:#f8efe6; padding:.3em; line-height:1; border-radius:50%; margin-bottom:.7rem;}
+.awal p {max-width:285px; margin:.45rem 0; color:#786960; font-size:.92rem;}
+.rincian {overflow-wrap:anywhere;}
+.rincian table {width:100%; border-collapse:collapse;}
+.rincian th,.rincian td {text-align:left; border:0; padding:0 0 .3rem;}
+.rincian th:last-child,.rincian td:last-child {text-align:right;}
+.rincian th,.rincian dt {font-size:.85rem; color:#786960; font-weight:500;}
+.rincian td,.rincian dd {font-weight:600; line-height:1.4; margin:0;}
+.rincian dl {margin:0; padding:0;}
+.rincian dt {border-top:1px solid #eee7dd; margin:.55rem 0 .2rem; padding-top:.55rem;}
+.kosong {color:#985108;}
+@media(max-width:1160px) {
+  .stMainBlockContainer {padding-inline:1.6rem;}
+  .katalog {grid-template-columns:repeat(2,1fr);}
+  .produk {height:104px;}
+  .produk img {width:104px; right:0;}
+  .st-key-masukan,.st-key-ringkasan {padding:1rem;}
+}
+@media(max-width:760px) {
+  .stMainBlockContainer {padding:4rem 1rem 2rem;}
+  .produk {height:90px;}
+  .produk img {right:-12px; width:90px;}
+  .produk small {font-size:.53rem; letter-spacing:.05em;}
+  .produk strong {font-size:1.15rem;}
+  .katalog {gap:8px;}
+  .st-key-ringkasan {min-height:0;}
+  .awal {height:160px;}
+  .st-key-masukan [data-testid="stHorizontalBlock"] {flex-wrap:nowrap;}
+  .st-key-masukan [data-testid="stColumn"] {min-width:0;}
+}

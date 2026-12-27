@@ -1,6 +1,6 @@
 # JEGER AI Order Extraction
 
-Kelompok 1 · Kecerdasan Buatan Praktis (MK230) · Sprint 1
+Kelompok 1 · Kecerdasan Buatan Praktis (MK230) · ST501 · Sprint 2
 
 **Judul proyek** — Ekstraksi Pesanan Cold White JEGER Coffee Shop melalui Chat Menggunakan Kecerdasan Buatan
 
@@ -19,16 +19,16 @@ Pesanan melalui chat ditulis dengan cara yang beragam. Nama varian sering dising
 
 ## Alur kerja
 
-1. Terminal membaca satu baris chat dan meneruskannya ke `ekstraksi_pesanan(pesan: str) -> dict`.
+1. Antarmuka Streamlit atau Terminal membaca satu chat dan meneruskannya ke `ekstraksi_pesanan(pesan: str) -> dict`.
 2. Modul memvalidasi input dan mengirim chat ke Gemini Developer API melalui SDK resmi. `SYSTEM_PROMPT` dikirim sebagai instruksi sistem dan chat sebagai data masukan. Batas waktu transport HTTP adalah 30 detik per percobaan. SDK mengulang satu kali jika Gemini mengembalikan HTTP 503 atau 504.
 3. Modul membaca teks respons, menjalankan `json.loads`, lalu memeriksa empat kunci string, varian dari katalog, serta kecocokan posisi produk dan jumlah. Alamat dan catatan yang dikembalikan harus berasal dari teks chat.
 4. CLI mencetak JSON dengan `json.dumps`. Jika terjadi galat, CLI menampilkan pesan ringkas di stderr dan mengembalikan kode keluar selain nol.
 
-**Teknologi** — Python 3.10+ (diuji pada 3.14.2), Google Gen AI SDK (`google-genai`), HTTPX, python-dotenv, dan unittest.
+**Teknologi** — Python 3.11+ (diuji pada 3.14.2), Google Gen AI SDK (`google-genai`), HTTPX, python-dotenv, Streamlit, dan unittest.
 
 ## Instalasi di macOS
 
-Jika memakai ZIP, ekstrak dan buka `01_SOURCE_CODE` di Terminal. Anggota yang sudah mendapat akses dapat mengklon repositori GitHub privat. Paket juga menyediakan repositori yang bisa diklon dari bundle. Petunjuknya ada di `04_REPOSITORY/Informasi_Repository.md`.
+Gunakan Python 3.11 atau lebih baru dan Git. Jika menggunakan arsip, buka folder yang memuat `app.py` dan lanjutkan dari pembuatan venv. Untuk mengambil kode dari repositori publik, jalankan perintah berikut.
 
 ```sh
 git clone https://github.com/yuliusteosal/jeger-ai-order-extraction.git
@@ -45,6 +45,33 @@ cp -n .env.example .env
 ## Konfigurasi Gemini dan cara menjalankan
 
 Buat API key melalui Google AI Studio. Isi `GEMINI_API_KEY` di `.env` lokal menggunakan editor. Nilai pada environment, jika terisi, digunakan lebih dulu. Contoh konfigurasi di `.env.example` berisi kolom kunci kosong. `GEMINI_MODEL` dapat diubah sesuai akses proyek Gemini. Model bawaan adalah `gemini-3.5-flash-lite`. [Dokumentasi model Gemini](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite) · [SDK resmi Google](https://pypi.org/project/google-genai/1.70.0/)
+
+## Menjalankan antarmuka web
+
+Dari direktori proyek, aktifkan kembali venv jika membuka Terminal baru. Aplikasi memerlukan koneksi internet dan kuota Gemini saat membaca pesanan.
+
+```sh
+source .venv/bin/activate
+streamlit run app.py
+```
+
+Buka [localhost:8501](http://localhost:8501) pada komputer yang menjalankan Streamlit. Di layar sempit, buka panel kiri dengan tombol di pojok atas. Tekan **Isi contoh pesanan** atau tempel satu chat, lalu klik **Ekstrak Pesanan** sekali. Periksa setiap pasangan produk dan jumlah, alamat, serta catatan. Buka **Lihat data teknis (JSON)** bila ingin memeriksa data aslinya.
+
+**Bersihkan** mengosongkan chat dan hasil. Saat teks baru diterapkan, ringkasan lama dihapus. Hasil hanya disimpan dalam sesi. Jika koneksi gagal, periksa jaringan dan konfigurasi lokal lalu coba lagi. Tekan Ctrl+C di Terminal untuk menghentikan server.
+
+### Susunan berkas
+
+| Lokasi | Peran |
+| --- | --- |
+| `core.py` | Kontrak Sprint 1, prompt, konfigurasi, Gemini, validasi dan CLI. |
+| `app.py` | Memanggil `ekstraksi_pesanan` dari core, mengelola sesi, dan menyajikan hasil. |
+| `.streamlit/config.toml` dan `style.css` | Tema, penyajian berkas statis, dan tata letak. Jalankan perintah dari direktori proyek agar konfigurasi terbaca. |
+| `static/` | Logo dan empat foto asli. Semua berkas di sini dapat dibaca browser. |
+| `requirements.txt`, `.env.example`, `.gitignore` | Dependensi, contoh konfigurasi kosong, dan pengecualian Git. Simpan kunci di .env lokal. |
+| `tests/` | Uji unit core, sesi Streamlit dan skrip CLI nyata. |
+| `docs/` | Kanban dan panduan demo per sprint. |
+
+## Menjalankan versi Terminal
 
 ```sh
 python core.py
@@ -79,7 +106,7 @@ Unit test menggunakan mock dan transport HTTP lokal. Perintah terakhir menjalank
 
 ## Batasan dan pemeriksaan admin
 
-Sprint 1 mencakup satu chat teks per proses dan empat varian Cold White. Keakuratan pemetaan pesan tetap bergantung pada kejelasan teks serta respons model. Pengecekan program membatasi bentuk dan sumber data, sedangkan hubungan jumlah dengan varian tetap perlu dikonfirmasi admin. Pengujian membutuhkan akses jaringan dan kuota Gemini. Gunakan chat uji yang disediakan untuk demo.
+Aplikasi mencakup satu chat teks per proses dan empat varian Cold White. Keakuratan pemetaan pesan tetap bergantung pada kejelasan teks serta respons model. Pengecekan program membatasi bentuk dan sumber data, sedangkan hubungan jumlah dengan varian tetap perlu dikonfirmasi admin. Pengujian membutuhkan akses jaringan dan kuota Gemini. Gunakan chat uji yang disediakan untuk demo.
 
 **Human-in-the-loop** — Admin mencocokkan varian, jumlah, alamat, dan catatan dengan chat pelanggan. Admin meminta klarifikasi untuk data yang belum jelas serta memeriksa pembayaran sebelum pesanan diproses.
 
@@ -87,3 +114,5 @@ Sprint 1 mencakup satu chat teks per proses dan empat varian Cold White. Keakura
 
 - [Kanban Sprint 1](docs/Kanban_Sprint_1.md)
 - [Panduan demo mentoring dan bukti Terminal](docs/Panduan_Demo_Mentoring.md)
+- [Kanban Sprint 2](docs/Kanban_Sprint_2.md)
+- [Uji browser dan demo lima menit](docs/Demo_Sprint_2.md)

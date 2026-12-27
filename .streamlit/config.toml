@@ -1,0 +1,25 @@
+[server]
+enableStaticServing = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"
+
+[theme]
+base = "light"
+primaryColor = "#9D4325"
+backgroundColor = "#F8F6F1"
+secondaryBackgroundColor = "#F8F6F1"
+textColor = "#2F231D"
+borderColor = "#DED8CF"
+baseRadius = "0.75rem"
+
+[theme.sidebar]
+backgroundColor = "#291F1A"
+secondaryBackgroundColor = "#40312A"
+textColor = "#FFF9F1"
+primaryColor = "#F1BA90"
+borderColor = "#635147"

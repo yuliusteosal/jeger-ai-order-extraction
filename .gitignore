@@ -13,3 +13,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .DS_Store
+
+.streamlit/secrets.toml
+hasil_uji_api_lokal.json
