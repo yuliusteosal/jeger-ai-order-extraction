@@ -5,7 +5,10 @@ from pathlib import Path
 
 import streamlit as st
 
-from core import KATALOG, TIDAK_DIKETAHUI, ekstraksi_pesanan
+from core import (
+    AnalisisError, KATALOG, MasukanError, TIDAK_DIKETAHUI,
+    ekstraksi_pesanan, validasi_masukan,
+)
 
 
 CONTOH = (
@@ -21,7 +24,23 @@ LABEL = {
 
 
 def hapus_hasil():
-    st.session_state.pop("hasil", None)
+    for kunci in ("hasil", "peringatan", "galat"):
+        st.session_state.pop(kunci, None)
+
+
+def ajukan():
+    sesi = st.session_state
+    if sesi.proses is not None:
+        return
+    hapus_hasil()
+    try:
+        validasi_masukan(sesi.pesan)
+    except MasukanError as error:
+        sesi.peringatan = error.pesan_pengguna
+        return
+    # Ganti identitas tombol agar klik lama yang mengantre tidak dikirim ulang.
+    sesi.putaran += 1
+    sesi.proses = {"chat": sesi.pesan, "mulai": False}
 
 
 def isi_chat(teks):
@@ -78,6 +97,11 @@ def tampilkan_ringkasan(hasil):
 st.set_page_config(page_title="JEGER | Ekstraksi Pesanan", layout="wide")
 st.html(Path(__file__).with_name("style.css"))
 
+sesi = st.session_state
+sesi.setdefault("proses", None)
+sesi.setdefault("putaran", 0)
+sibuk = sesi.proses is not None
+
 with st.sidebar:
     st.html('<img class="logo" src="app/static/logo.png" alt="JEGER Barber &amp; Coffeeshop">')
     st.divider()
@@ -88,7 +112,7 @@ with st.sidebar:
         "3. Cocokkan ringkasan dengan chat asli."
     )
     st.button("Isi contoh pesanan", icon=":material/edit_note:", width="stretch",
-              on_click=isi_chat, args=(CONTOH,))
+              on_click=isi_chat, args=(CONTOH,), disabled=sibuk)
     st.divider()
     st.caption("Chat dikirim ke Gemini. Hindari menyertakan PIN, nomor kartu, atau bukti transfer.")
 
@@ -102,30 +126,42 @@ with masukan, st.container(border=True, key="masukan"):
     pesan = st.text_area(
         "Chat pelanggan", key="pesan", height=170, label_visibility="collapsed",
         placeholder="Contoh: Kak, pesan 2 Kojer dan 1 Pandan, kirim ke Jalan Mawar 5…",
-        on_change=hapus_hasil,
+        on_change=hapus_hasil, disabled=sibuk,
     )
     aksi, reset = st.columns([2.2, 1])
-    proses = aksi.button("Ekstrak Pesanan", type="primary", icon=":material/auto_awesome:",
-                         width="stretch")
-    reset.button("Bersihkan", on_click=isi_chat, args=("",), width="stretch")
+    aksi.button("Ekstrak Pesanan", type="primary", icon=":material/auto_awesome:",
+                width="stretch", on_click=ajukan, disabled=sibuk, key=f"ekstrak_{sesi.putaran}")
+    reset.button("Bersihkan", on_click=isi_chat, args=("",), width="stretch", disabled=sibuk)
 
 with keluaran, st.container(border=True, key="ringkasan"):
     st.subheader("Ringkasan pesanan")
-    if proses:
-        hapus_hasil()
-        if not pesan.strip():
-            st.warning("Chat masih kosong. Tempel pesan pelanggan atau gunakan contoh pesanan.")
-        else:
-            with st.spinner("Membaca pesanan…"):
+    if sibuk:
+        tugas = sesi.proses
+        with st.spinner("Membaca pesanan…"):
+            if not tugas["mulai"]:
+                tugas["mulai"] = True
                 try:
-                    st.session_state.hasil = ekstraksi_pesanan(pesan)
+                    tugas["hasil"] = ekstraksi_pesanan(tugas["chat"])
+                except AnalisisError as error:
+                    tugas["galat"] = error.pesan_pengguna
                 except Exception:
-                    # Jangan tampilkan rincian koneksi atau kredensial dari SDK.
-                    st.error("Pesanan belum bisa dibaca. Periksa koneksi dan coba lagi. "
-                             "Jika masih gagal, minta pengelola memeriksa akses Gemini.")
-    if "hasil" in st.session_state:
-        tampilkan_ringkasan(st.session_state.hasil)
-    elif not proses:
+                    tugas["galat"] = "Pesanan belum bisa dibaca. Silakan coba lagi."
+        # Simpan hasil di objek sesi dahulu agar rerun selama menunggu aman.
+        if "hasil" in tugas or "galat" in tugas:
+            if sesi.pesan == tugas["chat"]:
+                if "hasil" in tugas:
+                    sesi.hasil = tugas["hasil"]
+                else:
+                    sesi.galat = tugas["galat"]
+            sesi.proses = None
+            st.rerun()
+    elif "peringatan" in sesi:
+        st.warning(sesi.peringatan)
+    elif "galat" in sesi:
+        st.error(sesi.galat)
+    elif "hasil" in sesi:
+        tampilkan_ringkasan(sesi.hasil)
+    else:
         st.html(
             '<div class="awal"><span aria-hidden="true">☷</span>'
             '<strong>Belum ada ringkasan</strong>'

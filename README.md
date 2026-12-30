@@ -1,6 +1,6 @@
 # JEGER AI Order Extraction
 
-Kelompok 1 · Kecerdasan Buatan Praktis (MK230) · ST501 · Sprint 2
+Kelompok 1 · Kecerdasan Buatan Praktis (MK230) · ST501 · Sprint 3
 
 **Judul proyek** — Ekstraksi Pesanan Cold White JEGER Coffee Shop melalui Chat Menggunakan Kecerdasan Buatan
 
@@ -20,7 +20,7 @@ Pesanan melalui chat ditulis dengan cara yang beragam. Nama varian sering dising
 ## Alur kerja
 
 1. Antarmuka Streamlit atau Terminal membaca satu chat dan meneruskannya ke `ekstraksi_pesanan(pesan: str) -> dict`.
-2. Modul memvalidasi input dan mengirim chat ke Gemini Developer API melalui SDK resmi. `SYSTEM_PROMPT` dikirim sebagai instruksi sistem dan chat sebagai data masukan. Batas waktu transport HTTP adalah 30 detik per percobaan. SDK mengulang satu kali jika Gemini mengembalikan HTTP 503 atau 504.
+2. Modul memvalidasi input dan mengirim chat ke Gemini Developer API melalui SDK resmi. `SYSTEM_PROMPT` dikirim sebagai instruksi sistem dan chat sebagai data masukan. Batas waktu transport HTTP adalah 30 detik per percobaan. SDK mengulang satu kali untuk HTTP 503 atau 504. Pemanggil menunggu paling lama 60 detik termasuk jeda dan percobaan ulang.
 3. Modul membaca teks respons, menjalankan `json.loads`, lalu memeriksa empat kunci string, varian dari katalog, serta kecocokan posisi produk dan jumlah. Alamat dan catatan yang dikembalikan harus berasal dari teks chat.
 4. CLI mencetak JSON dengan `json.dumps`. Jika terjadi galat, CLI menampilkan pesan ringkas di stderr dan mengembalikan kode keluar selain nol.
 
@@ -94,6 +94,14 @@ Ilustrasi untuk “2 Kojer dan Moka, kirim ke Jl. Anda, jangan pakai es.”
 
 Setiap slot jumlah mengikuti posisi produk. Nilai yang belum jelas diisi dengan `Tidak Diketahui`.
 
+## Ketahanan sistem pada Sprint 3
+
+- UI dan core menolak chat kosong atau lebih dari 2.000 karakter sebelum akses API. Panjang dihitung sebelum spasi di awal dan akhir dibuang.
+- Satu pengiriman mengunci input dan tombol selama proses berlangsung di sesi tersebut. Mengedit chat atau memilih Bersihkan menghapus hasil sebelumnya.
+- AnalisisError memisahkan pesan aman bagi pengguna dari rincian teknis. Galat konfigurasi, koneksi, waktu tunggu, kuota dan respons tidak valid dibedakan.
+- Pesanan sepenuhnya di luar katalog menghasilkan empat nilai Tidak Diketahui. Validator juga mengenali ejaan moca untuk Mocha. Produk dan jumlah yang ditulis eksplisit diperiksa urutannya.
+- Saat demo, gunakan pesan sintetis. Jangan masukkan data pribadi, PIN atau bukti transfer. Simpan kunci di .env lokal.
+
 ## Pengujian
 
 ```sh
@@ -110,7 +118,16 @@ Aplikasi mencakup satu chat teks per proses dan empat varian Cold White. Keakura
 
 **Human-in-the-loop** — Admin mencocokkan varian, jumlah, alamat, dan catatan dengan chat pelanggan. Admin meminta klarifikasi untuk data yang belum jelas serta memeriksa pembayaran sebelum pesanan diproses.
 
-## Dokumen proyek
+## Dokumentasi Sprint 3
+
+- [Tabel S1–S8 dan target uji](docs/SPRINT3_STRESS_TEST.md)
+- [Observasi browser sebelum dan sesudah](docs/SPRINT3_LOG.json)
+- [Perubahan SYSTEM_PROMPT](docs/SPRINT3_PROMPT_CHANGELOG.md)
+- [Laporan QA dan batas pengujian](docs/SPRINT3_QA_REPORT.md)
+- [Definition of Done](docs/SPRINT3_DOD.md)
+- [Kanban](docs/KANBAN.md)
+
+## Arsip Sprint 1 dan 2
 
 - [Kanban Sprint 1](docs/Kanban_Sprint_1.md)
 - [Panduan demo mentoring dan bukti Terminal](docs/Panduan_Demo_Mentoring.md)
